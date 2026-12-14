@@ -53,6 +53,7 @@ package -DskipTests -Djavacpp.platform=windows-x86_64 -f pom.xml
 
 
 Процесс разбит на 5 этапов и несколько топиков
+distribution-dto - топик входящих запросов
 distribution-tracking-event - трассировка всех этапов
 distribution-split-organization  - нарезка пачек по 10 штук
 distribution-organization-request - json по системам распространения  
@@ -69,4 +70,3 @@ Nf-distribution (CONVERT,SEND) - Конвертация ранее загруж�
 7. SEND отправка в системы     
 
 Все шаги фиксируются в distribution-tracking-event
-
