@@ -51,8 +51,22 @@ package -DskipTests -Djavacpp.platform=windows-x86_64 -f pom.xml
  * SberAPI              |  Да        | Нет  |      Нет                              | QR                      | Орг+Дог+ТСТ+Терм  | /payment/v1/universal-payment-link/cash-register-qrc
 -------------------------------
 
-Вышлю поддержке запрос который позволит оценить какая АС, какой сценарий, вызвал распространение по длительности, за интервал времени 
-Нам это позволит оценить какие сценарии приводят к большому объему, и подумать над их доработкой 
-Такой анализ кажется не делали 
 
+Процесс разбит на 5 этапов и несколько топиков
+distribution-tracking-event - трассировка всех этапов
+distribution-split-organization  - нарезка пачек по 10 штук
+distribution-organization-request - json по системам распространения  
+
+Entity-loader (INIT,SPLIT,LOAD) - Нарезка больших данных на небольшие пакеты и загрузка данных из БД
+Nf-distribution (CONVERT,SEND) - Конвертация ранее загруженных данных в структуру NotifyAcquiringDataUpdateNf и отправка полученной структуры в смежные системы по различным каналом: REST,Synapse Kafka.
+
+1. INIT (топик distribution-tracking-event) - Формирование запроса на распространение
+2. SPLIT (топик distribution-tracking-event) Нарезка данных на небольшие пакеты терминалов по 10 штук
+   Отправка пачек терминалов полученных в топик distribution-split-organization
+4. LOAD - вычитка из distribution-split-organization и загрузка данных из БД для ТСТ, Договора, Организации
+   Отправка загруженных данных в виде JSON структуры, в топик distribution-organization-request
+6. CONVERT Данные конвертируются по системам распространение
+7. SEND отправка в системы     
+
+Все шаги фиксируются в distribution-tracking-event
 
